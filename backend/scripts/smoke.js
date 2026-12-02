@@ -73,6 +73,11 @@ const pdf = nombre => {
   const c1 = await http('POST', '/api/clases', { token: prof, body: { fecha: FECHA, horas: 2, tipoId: cat.tipos[0].id, primaIds: [idioma.id, repetida.id] } });
   check('carga 2 h + Idioma + Repetida', c1.status === 200 && c1.data.primas.length === 2);
   check('rechaza horas inválidas', (await http('POST', '/api/clases', { token: prof, body: { fecha: FECHA, horas: 0, tipoId: cat.tipos[0].id } })).status === 400);
+  // Solo prima: 0 h con al menos una prima (p. ej. una requerida propia cuando da la clase otro colega)
+  const sp = await http('POST', '/api/clases', { token: prof, body: { fecha: FECHA, horas: 0, tipoId: cat.tipos[0].id, primaIds: [repetida.id] } });
+  check('acepta 0 h si lleva prima (solo prima)', sp.status === 200, sp.status);
+  check('la clase solo prima guarda 0 h con su prima', sp.data && sp.data.horas === 0 && (sp.data.primas || []).length === 1);
+  if (sp.data && sp.data.id) check('borra la clase solo prima', (await http('DELETE', `/api/clases/${sp.data.id}`, { token: prof })).status < 300);
   check('rechaza fecha inválida', (await http('POST', '/api/clases', { token: prof, body: { fecha: '10-03-2031', horas: 1, tipoId: cat.tipos[0].id } })).status === 400);
   const claseId = c1.data.id;
   let inf = (await http('GET', `/api/clases/informe/${MES}`, { token: prof })).data;

@@ -50,7 +50,7 @@ export function generarPDFClases(informe, config = {}) {
     head: [['Fecha', 'Disciplina', 'Primas', 'Horas', ...(conImporte ? ['Importe'] : [])]],
     body: informe.detalle.map(c => [
       fechaCorta(c.fecha), c.tipoNombre, c.primas.map(p => p.nombre).join(' + ') || '—',
-      String(c.horas).replace('.', ','), ...(conImporte ? [eur(c.importe)] : []),
+      (c.horas ? String(c.horas).replace('.', ',') : 'solo prima'), ...(conImporte ? [eur(c.importe)] : []),
     ]),
     headStyles: { fillColor: color },
     styles: { fontSize: 9 },

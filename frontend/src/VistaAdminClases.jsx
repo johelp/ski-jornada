@@ -158,7 +158,7 @@ export default function VistaAdminClases({ api, h, toast$, config }) {
                     <div key={c.id} className="clase-item">
                       <div className="clase-fecha">{fechaCorta(c.fecha)}</div>
                       <div className="clase-info">
-                        <span><strong>{c.tipoNombre}</strong> · {c.horas} h</span>
+                        <span><strong>{c.tipoNombre}</strong> · {c.horas ? `${c.horas} h` : 'solo prima'}</span>
                         {c.primas.length > 0 && <div className="clase-primas">{c.primas.map(p => <span key={p.id} className="chip chip-sm">{p.nombre}</span>)}</div>}
                         {c.notas && <small>{c.notas}</small>}
                       </div>

@@ -2260,7 +2260,10 @@ async function mesConfirmado(profesorId, mes) {
 async function validarClase(body) {
   const horas = parseFloat(body.horas);
   if (!FECHA_RE.test(body.fecha || '') || isNaN(new Date(body.fecha).getTime())) return { error: 'Fecha inválida' };
-  if (!(horas > 0 && horas <= 12)) return { error: 'Las horas deben estar entre 0,25 y 12' };
+  const primaIdsPrevios = Array.isArray(body.primaIds) ? body.primaIds : [];
+  // Solo prima (p. ej. una requerida propia cuando da la clase otro colega): 0 h, pero con al menos una prima
+  const soloPrima = horas === 0 && primaIdsPrevios.length > 0;
+  if (!soloPrima && !(horas > 0 && horas <= 12)) return { error: horas === 0 ? 'Con 0 horas debes elegir al menos una prima' : 'Las horas deben estar entre 0,25 y 12' };
   if (!body.tipoId) return { error: 'Elige el tipo de clase' };
   const tipo = await prisma.tipoClase.findUnique({ where: { id: body.tipoId } });
   if (!tipo) return { error: 'Tipo de clase inexistente' };
@@ -2366,7 +2369,7 @@ async function construirInformeClases(profesorId, mes) {
     if (impPrimas != null) primasTotal = r2((primasTotal || 0) + impPrimas);
     m.importe = impBase == null && impPrimas == null ? null : r2((impBase || 0) + (impPrimas || 0));
     porTipo[m.tipoNombre] = r2((porTipo[m.tipoNombre] || 0) + c.horas);
-    porDia[m.fecha] = r2((porDia[m.fecha] || 0) + c.horas);
+    if (c.horas > 0) porDia[m.fecha] = r2((porDia[m.fecha] || 0) + c.horas); // un día solo con primas no cuenta como día de clase
     return m;
   });
   const totalHoras = r2(detalle.reduce((s, c) => s + c.horas, 0));
