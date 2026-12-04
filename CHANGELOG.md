@@ -2,6 +2,11 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Fechas AAAA-MM-DD.
 
+## 1.6.1 — 02/12/2026
+
+- **Solo prima (0 h):** una clase puede cargarse con 0 horas si lleva al menos una prima (p. ej. una requerida propia cuando da la clase otro colega). Se muestra como «solo prima», no suma horas ni cuenta como día de clase. La importación y la comparativa con el software de reservas siguen exigiendo más de 0 h.
+- **Estilo de campos:** los campos de búsqueda (p. ej. «Buscar profesor» en Clases impartidas), URL, contraseña y fecha-hora dentro de tarjetas ahora tienen el mismo estilo que el resto.
+
 ## [Sin publicar]
 
 ## [1.6.0] — 2026-11-24 · Prácticas de formación y control de horas

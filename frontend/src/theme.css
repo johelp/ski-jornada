@@ -178,6 +178,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 .form-group input, .form-group select, .form-group textarea, .card input[type='text'], .card input[type='email'],
 .card input[type='number'], .card input[type='date'], .card input[type='month'], .card input[type='time'], .card input[type='tel'],
+.card input[type='search'], .card input[type='url'], .card input[type='password'], .card input[type='datetime-local'],
 .card select, .card textarea, .qr-input {
   width: 100%; min-height: 48px; padding: 10px 14px; font-size: 1rem; color: var(--ink); background: #fff;
   border: 1.5px solid var(--field); border-radius: var(--radius-sm); outline: none; appearance: auto;

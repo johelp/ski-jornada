@@ -80,8 +80,9 @@ export default function VistaMisClases({ api, h, toast$, config }) {
   }));
 
   const horas = parseFloat(String(form.horas).replace(',', '.'));
-  const horasOk = horas > 0 && horas <= 12;
-  const razon = !form.tipoId ? 'Elige la disciplina' : !horasOk ? 'Indica las horas (entre 0,25 y 12)' : null;
+  const soloPrima = horas === 0 && form.primaIds.length > 0;
+  const horasOk = (horas > 0 && horas <= 12) || soloPrima;
+  const razon = !form.tipoId ? 'Elige la disciplina' : horas === 0 && !soloPrima ? 'Con 0 h elige al menos una prima' : !horasOk ? 'Indica las horas (entre 0,25 y 12)' : null;
 
   const guardar = async e => {
     e?.preventDefault();
@@ -116,7 +117,7 @@ export default function VistaMisClases({ api, h, toast$, config }) {
   const editar = c => {
     setEditId(c.id); setUltima(null); setExito(false); setVerNotas(!!c.notas);
     setOtroDia(c.fecha !== hoyISO() && c.fecha !== ayerISO());
-    setOtraHora(!HORAS_RAPIDAS.includes(String(c.horas)));
+    setOtraHora(!HORAS_RAPIDAS.includes(String(c.horas)) && c.horas !== 0);
     setForm({ fecha: c.fecha, horas: String(c.horas), tipoId: c.tipoId, primaIds: c.primas.map(p => p.id), notas: c.notas || '' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -140,7 +141,7 @@ export default function VistaMisClases({ api, h, toast$, config }) {
   const conImporte = informe?.importeTotal != null;
   const esHoy = form.fecha === hoyISO(), esAyer = form.fecha === ayerISO();
   const verFecha = otroDia || (!esHoy && !esAyer);
-  const verOtra = otraHora || !HORAS_RAPIDAS.includes(String(form.horas));
+  const verOtra = otraHora || !(HORAS_RAPIDAS.includes(String(form.horas)) || String(form.horas) === '0');
 
   // Clases agrupadas por día (la lista llega ordenada por fecha)
   const dias = [];
@@ -182,7 +183,12 @@ export default function VistaMisClases({ api, h, toast$, config }) {
                 onClick={() => { setOtraHora(false); setForm({ ...form, horas: x }); }}>{x.replace('.', ',')}</button>
             ))}
             <button type="button" className={`chip chip-btn${verOtra ? ' chip-on' : ''}`} aria-pressed={verOtra} onClick={() => setOtraHora(true)}>Otra</button>
+            {catalogo.primas.length > 0 && (
+              <button type="button" className={`chip chip-btn${!verOtra && String(form.horas) === '0' ? ' chip-on' : ''}`} aria-pressed={!verOtra && String(form.horas) === '0'}
+                onClick={() => { setOtraHora(false); setForm({ ...form, horas: '0' }); }}>Solo prima</button>
+            )}
           </div>
+          {!verOtra && String(form.horas) === '0' && <small className="form-hint">0 h: solo suma la prima (p. ej. una requerida propia cuando da la clase otro colega). Marca la prima abajo.</small>}
           {verOtra && (
             <input type="number" inputMode="decimal" min="0.25" max="12" step="0.25" autoFocus={otraHora} aria-label="Otra cantidad de horas" placeholder="Otra cantidad, p. ej. 2,75"
               value={form.horas} onChange={e => setForm({ ...form, horas: e.target.value })} />
@@ -228,7 +234,7 @@ export default function VistaMisClases({ api, h, toast$, config }) {
 
         <div className="action-buttons">
           <button className={`btn-primary${exito ? ' btn-exito' : ''}`} type="submit" disabled={guardando || (!!razon && !exito)}>
-            {guardando ? 'Guardando…' : exito ? <><Icono n="check" size={18} /> ¡Clase cargada!</> : razon || (editId ? 'Guardar cambios' : `Cargar clase · ${nh(horas)} h`)}
+            {guardando ? 'Guardando…' : exito ? <><Icono n="check" size={18} /> ¡Clase cargada!</> : razon || (editId ? 'Guardar cambios' : (soloPrima ? 'Cargar solo prima' : `Cargar clase · ${nh(horas)} h`))}
           </button>
           {editId && <button className="btn-ghost" type="button" onClick={cancelarEdicion}>Cancelar</button>}
         </div>
@@ -278,7 +284,7 @@ export default function VistaMisClases({ api, h, toast$, config }) {
                     {d.items.map(c => (
                       <div key={c.id} className="clase-fila">
                         <div className="clase-fila-info">
-                          <span className="clase-fila-titulo"><strong>{c.tipoNombre}</strong> <span className="nowrap">· {nh(c.horas)} h</span></span>
+                          <span className="clase-fila-titulo"><strong>{c.tipoNombre}</strong> <span className="nowrap">· {c.horas ? `${nh(c.horas)} h` : 'solo prima'}</span></span>
                           {c.primas.length > 0 && <div className="clase-primas">{c.primas.map(p => <span key={p.id} className="chip chip-sm">{p.nombre}</span>)}</div>}
                           {c.notas && <small>{c.notas}</small>}
                           {c.marca && (
